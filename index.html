@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickoPrints - Fast, Reliable Printing Solutions</title>
+  <!-- Google Fonts for Distinct Welcome Title & Clean UI -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- PDF.js & JSZip for Auto Page Counting (PDF, DOCX, PPTX) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #141e30 0%, #070a10 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* ================= INTRO SPLASH SCREEN ================= */
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #141e30 0%, #070a10 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    /* Step 1: Full Exact Logo Zoom-Out Entrance */
+    .logo-wrap {
+      width: 260px;
+      height: 260px;
+      margin-bottom: 24px;
+      border-radius: 50%;
+      box-shadow: 0 0 45px rgba(217, 119, 6, 0.32);
+      opacity: 0;
+      transform: scale(2.4);
+      animation: logoZoomOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: 55% 44%;
+      will-change: transform, opacity;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Step 2: Welcome Line in Distinct Font */
+    .welcome-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.8px;
+      opacity: 0;
+      animation: fadeUpIn 0.55s ease-out 0.75s forwards;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Step 3: Sequential Line Animation (Tap -> Pay -> Collect -> That's It.) */
+    .flow-tagline {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #fbbf24;
+      transition: opacity 0.25s ease;
+    }
+    .flow-step {
+      opacity: 0;
+      transform: translateY(8px);
+      display: inline-block;
+    }
+    .flow-arrow { color: #38bdf8; font-weight: 800; }
+    .s1 { animation: stepPop 0.32s ease forwards 1.25s; }
+    .s2 { animation: stepPop 0.32s ease forwards 1.50s; }
+    .s3 { animation: stepPop 0.32s ease forwards 1.75s; }
+    .s4 { animation: stepPop 0.32s ease forwards 2.00s; color: #34d399; }
+
+    /* Step 4: Start Printing Button */
+    .start-btn {
+      margin-top: 32px;
+      padding: 16px 40px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #090d16;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(217, 119, 6, 0.42);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUpIn 0.5s ease-out 2.30s forwards;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.25s ease;
+    }
+    .start-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 34px rgba(251, 191, 36, 0.55);
+    }
+
+    /* Portal Dive Animation Through the Empty Space Inside 'Q' */
+    .intro-screen.entering .welcome-title,
+    .intro-screen.entering .flow-tagline,
+    .intro-screen.entering .start-btn {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+    .intro-screen.entering .logo-wrap {
+      animation: diveThroughQ 0.9s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+    }
+    .intro-screen.entering {
+      animation: bgFadeOut 0.9s ease forwards;
+    }
+
+    @keyframes logoZoomOut {
+      0% { opacity: 0; transform: scale(2.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes diveThroughQ {
+      0% { opacity: 1; transform: scale(1); }
+      75% { opacity: 1; transform: scale(16); }
+      100% { opacity: 0; transform: scale(24); }
+    }
+    @keyframes bgFadeOut {
+      0%, 60% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stepPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes emergeFromQ {
+      0% { opacity: 0; transform: scale(0.72); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= MAIN APP CARD ================= */
+    .app-card {
+      display: none;
+      width: 100%;
+      max-width: 450px;
+      background: #131c2e;
+      border: 1px solid #28354f;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      animation: emergeFromQ 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10;
+    }
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #24314a;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-lockup img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #fbbf24;
+    }
+    .mini-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .online-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #34d399;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .field-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.86rem; color: #94a3b8; margin-bottom: 6px; font-weight: 700; }
+
+    .upload-zone {
+      border: 2px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.06);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .upload-zone:hover { background: rgba(56, 189, 248, 0.12); }
+    .upload-zone input { display: none; }
+    .file-info { margin-top: 8px; font-size: 0.9rem; color: #34d399; font-weight: 700; word-break: break-all; }
+    .page-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      background: #1e293b;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b111e;
+      color: #f8fafc;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    input:focus { outline: none; border-color: #38bdf8; }
+
+    .choice-btn {
+      background: #0b111e;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 11px 10px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+    .choice-btn small { display: block; font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+    .choice-btn.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      color: #ffffff;
+    }
+    .choice-btn.active small { color: #fbbf24; }
+
+    .range-box { margin-top: 10px; display: none; }
+    .range-error { color: #f87171; font-size: 0.8rem; margin-top: 5px; font-weight: 600; display: none; }
+
+    .bill-card {
+      background: #0b111e;
+      border: 1px solid #2e3c59;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0;
+    }
+    .bill-details { font-size: 0.8rem; color: #94a3b8; line-height: 1.45; }
+    .bill-total { font-size: 1.7rem; font-weight: 800; color: #34d399; }
+
+    .pay-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* UPI & Code Screens */
+    .sub-screen { display: none; text-align: center; }
+    .upi-qr { background: #fff; padding: 14px; border-radius: 16px; display: inline-block; margin: 14px 0; }
+    .upi-qr img { width: 170px; height: 170px; display: block; }
+    .confirm-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: #10b981; color: #090d16; font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; margin-bottom: 10px;
+    }
+
+    /* 3-Language Instructions Box */
+    .lang-instructions {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #26334d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .lang-instructions p {
+      padding: 4px 0;
+      border-bottom: 1px dashed #26334d;
+    }
+    .lang-instructions p:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .lang-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* 6-Digit Code Container with Copy Button at End */
+    .code-box {
+      margin: 16px 0;
+      padding: 16px 18px;
+      background: #0b111e;
+      border: 2px solid #fbbf24;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .code-digits {
+      flex: 1;
+      text-align: center;
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #fbbf24;
+    }
+    .copy-code-btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .copy-code-btn:hover {
+      background: rgba(251, 191, 36, 0.26);
+    }
+    .copy-code-btn.copied {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .receipt-card {
+      background: #0b111e; border-radius: 12px; padding: 12px;
+      font-size: 0.86rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 14px;
+    }
+    .outline-btn {
+      background: transparent; border: 1px solid #475569; color: #cbd5e1;
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= INTRO ANIMATION SCREEN ================= -->
+  <div class="intro-screen" id="introScreen">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="QuickoPrints Logo" />
+    </div>
+
+    <div class="welcome-title">Welcome to QuickoPrints.</div>
+
+    <div class="flow-tagline">
+      <span class="flow-step s1">Tap <span class="flow-arrow">→</span></span>
+      <span class="flow-step s2">Pay <span class="flow-arrow">→</span></span>
+      <span class="flow-step s3">Collect <span class="flow-arrow">→</span></span>
+      <span class="flow-step s4">That’s It.</span>
+    </div>
+
+    <button class="start-btn" onclick="openPrintApp()">Start Printing</button>
+  </div>
+
+  <!-- ================= MAIN ORDER & PAYMENT CARD ================= -->
+  <div class="app-card" id="mainApp">
+    <div class="top-header">
+      <div class="brand-lockup">
+        <img src="logo.png" alt="QuickoPrints Logo" />
+        <div class="mini-brand">QuickoPrints</div>
+      </div>
+      <div class="online-badge">● Kiosk Online</div>
+    </div>
+
+    <!-- Step 1: Upload & Settings -->
+    <div id="stepUpload">
+      <div class="field-group">
+        <label>1. Upload File (PDF, Word, PPT, Image)</label>
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <div>📄 Tap to upload PDF / DOCX / PPTX</div>
+          <div class="file-info" id="fileLabel">No file selected</div>
+          <div class="page-badge" id="detectedPagesBadge" style="display:none;">Detected: 0 Pages</div>
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" onchange="handleFileUpload(event)" />
+        </div>
+      </div>
+
+      <!-- Page Selection (All vs Custom) -->
+      <div class="field-group">
+        <label>2. Kaya Pages Print Karvana Chhe?</label>
+        <div class="grid-2">
+          <div class="choice-btn active" id="allPagesBtn" onclick="setPageMode('ALL')">All Pages<small id="allPagesSub">Full Document</small></div>
+          <div class="choice-btn" id="customPagesBtn" onclick="setPageMode('CUSTOM')">Custom Pages<small>e.g. 1-3, 5</small></div>
+        </div>
+        <div class="range-box" id="customRangeBox">
+          <input type="text" id="pageRangeInput" placeholder="Enter page numbers (e.g. 1-3, 5, 8)" oninput="recalculateAll()" />
+          <div class="range-error" id="rangeError">Invalid page numbers!</div>
+        </div>
+      </div>
+
+      <!-- Color Mode & Print Sides (Dynamic Rates) -->
+      <div class="field-group">
+        <label>3. Print Color</label>
+        <div class="grid-2">
+          <div class="choice-btn active" id="bwBtn" onclick="setColor('BW')">Black &amp; White<small>₹2 Single • ₹3 Double</small></div>
+          <div class="choice-btn" id="colorBtn" onclick="setColor('Color')">Color Print<small>₹10 Single • ₹18 Double</small></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>4. Print Side</label>
+        <div class="grid-2">
+          <div class="choice-btn active" id="singleBtn" onclick="setSide('SINGLE')">Single Side<small id="singleRateLabel">₹2 / page</small></div>
+          <div class="choice-btn" id="doubleBtn" onclick="setSide('DOUBLE')">Both Side<small id="doubleRateLabel">₹3 / sheet (2 pgs)</small></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>5. Number of Copies</label>
+        <input type="number" id="copiesInput" value="1" min="1" max="100" oninput="recalculateAll()" />
+      </div>
+
+      <div class="bill-card">
+        <div class="bill-details" id="billBreakdown">
+          Select a file to calculate bill
+        </div>
+        <div class="bill-total" id="billTotal">₹0</div>
+      </div>
+
+      <button class="pay-btn" id="proceedPayBtn" onclick="goToUpi()" disabled>Proceed to Online Payment</button>
+    </div>
+
+    <!-- Step 2: UPI Payment -->
+    <div class="sub-screen" id="stepUpi">
+      <div style="font-size: 1.15rem; font-weight: 700;">Pay Online via UPI</div>
+      <div style="font-size: 1.9rem; font-weight: 800; color: #34d399; margin-top: 4px;" id="upiAmountText">₹0</div>
+
+      <div class="upi-qr">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=upi://pay?pa=quickoprints@upi&pn=QuickoPrints" alt="UPI QR" />
+      </div>
+      <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 18px;">GPay • PhonePe • Paytm • BHIM UPI</div>
+
+      <button class="confirm-btn" onclick="finalizePayment()">✓ Simulate Payment Success</button>
+      <button class="outline-btn" onclick="backToSettings()">← Back</button>
+    </div>
+
+    <!-- Step 3: 6-Digit Unique Code -->
+    <div class="sub-screen" id="stepCode">
+      <div style="font-size: 1.3rem; font-weight: 800; color: #38bdf8;">Payment Successful! ✅</div>
+
+      <div class="lang-instructions">
+        <p><span class="lang-tag">EN</span> Enter this 6-digit code on the QuickoPrints machine and press <strong>ENTER</strong>:</p>
+        <p><span class="lang-tag">HI</span> QuickoPrints मशीन पर यह 6-अंकों का कोड डालें और <strong>ENTER</strong> दबाएं:</p>
+        <p><span class="lang-tag">GU</span> QuickoPrints મશીન પર આ 6-અંકનો કોડ નાખી <strong>ENTER</strong> દબાવો:</p>
+      </div>
+
+      <div class="code-box">
+        <span class="code-digits" id="finalCodeDisplay">------</span>
+        <button class="copy-code-btn" id="copyCodeBtn" onclick="copyPrintCode()">📋 Copy</button>
+      </div>
+
+      <div class="receipt-card" id="finalReceipt"></div>
+
+      <button class="outline-btn" onclick="resetForNewPrint()">+ Print Another File</button>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let fileName = '';
+    let totalDocPages = 0;
+    let selectedPageCount = 0;
+    let pageMode = 'ALL';
+    let colorMode = 'BW';
+    let sideMode = 'SINGLE';
+    let finalPayable = 0;
+    let activePrintCode = '';
+
+    function openPrintApp() {
+      const intro = document.getElementById('introScreen');
+      const mainApp = document.getElementById('mainApp');
+
+      intro.classList.add('entering');
+
+      setTimeout(() => {
+        mainApp.style.display = 'block';
+      }, 320);
+
+      setTimeout(() => {
+        intro.style.display = 'none';
+      }, 900);
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      fileName = file.name;
+      const ext = fileName.split('.').pop().toLowerCase();
+      document.getElementById('fileLabel').textContent = fileName;
+      const badge = document.getElementById('detectedPagesBadge');
+      badge.style.display = 'inline-block';
+      badge.textContent = 'Counting pages...';
+
+      try {
+        if (ext === 'pdf') {
+          totalDocPages = await countPdfPages(file);
+        } else if (ext === 'pptx') {
+          totalDocPages = await countPptxSlides(file);
+        } else if (ext === 'docx') {
+          totalDocPages = await countDocxPages(file);
+        } else {
+          totalDocPages = 1;
+        }
+      } catch (err) {
+        totalDocPages = 1;
+      }
+
+      badge.textContent = `Auto-Detected: ${totalDocPages} Page(s)`;
+      document.getElementById('allPagesSub').textContent = `1 to ${totalDocPages} (${totalDocPages} pgs)`;
+      document.getElementById('pageRangeInput').value = `1-${totalDocPages}`;
+      recalculateAll();
+    }
+
+    async function countPdfPages(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      if (window.pdfjsLib) {
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        return pdf.numPages;
+      }
+      const text = new TextDecoder('latin1').decode(arrayBuffer);
+      const matches = text.match(/\/Type\s*\/Page[^s]/g);
+      return matches ? matches.length : 1;
+    }
+
+    async function countPptxSlides(file) {
+      if (!window.JSZip) return 1;
+      const zip = await JSZip.loadAsync(file);
+      const slides = Object.keys(zip.files).filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name));
+      return slides.length || 1;
+    }
+
+    async function countDocxPages(file) {
+      if (!window.JSZip) return 1;
+      const zip = await JSZip.loadAsync(file);
+      const appXmlFile = zip.file('docProps/app.xml');
+      if (appXmlFile) {
+        const xmlText = await appXmlFile.async('text');
+        const match = xmlText.match(/<Pages>(\d+)<\/Pages>/);
+        if (match && parseInt(match[1]) > 0) return parseInt(match[1]);
+      }
+      return 1;
+    }
+
+    function setPageMode(mode) {
+      pageMode = mode;
+      document.getElementById('allPagesBtn').classList.toggle('active', mode === 'ALL');
+      document.getElementById('customPagesBtn').classList.toggle('active', mode === 'CUSTOM');
+      document.getElementById('customRangeBox').style.display = mode === 'CUSTOM' ? 'block' : 'none';
+      recalculateAll();
+    }
+
+    function setColor(mode) {
+      colorMode = mode;
+      document.getElementById('bwBtn').classList.toggle('active', mode === 'BW');
+      document.getElementById('colorBtn').classList.toggle('active', mode === 'Color');
+
+      if (mode === 'BW') {
+        document.getElementById('singleRateLabel').textContent = '₹2 / page';
+        document.getElementById('doubleRateLabel').textContent = '₹3 / sheet (2 pgs)';
+      } else {
+        document.getElementById('singleRateLabel').textContent = '₹10 / page';
+        document.getElementById('doubleRateLabel').textContent = '₹18 / sheet (2 pgs)';
+      }
+      recalculateAll();
+    }
+
+    function setSide(side) {
+      sideMode = side;
+      document.getElementById('singleBtn').classList.toggle('active', side === 'SINGLE');
+      document.getElementById('doubleBtn').classList.toggle('active', side === 'DOUBLE');
+      recalculateAll();
+    }
+
+    function parseCustomPages(rangeStr, maxPages) {
+      const parts = rangeStr.split(',').map(p => p.trim()).filter(Boolean);
+      if (parts.length === 0) return null;
+
+      const pageSet = new Set();
+      for (const part of parts) {
+        if (/^\d+$/.test(part)) {
+          const num = parseInt(part, 10);
+          if (num < 1 || num > maxPages) return null;
+          pageSet.add(num);
+        } else if (/^(\d+)-(\d+)$/.test(part)) {
+          const [, startStr, endStr] = part.match(/^(\d+)-(\d+)$/);
+          const start = parseInt(startStr, 10);
+          const end = parseInt(endStr, 10);
+          if (start < 1 || end > maxPages || start > end) return null;
+          for (let i = start; i <= end; i++) pageSet.add(i);
+        } else {
+          return null;
+        }
+      }
+      return pageSet.size;
+    }
+
+    function recalculateAll() {
+      const payBtn = document.getElementById('proceedPayBtn');
+      const errEl = document.getElementById('rangeError');
+
+      if (!fileName || totalDocPages === 0) {
+        payBtn.disabled = true;
+        return;
+      }
+
+      if (pageMode === 'ALL') {
+        selectedPageCount = totalDocPages;
+        errEl.style.display = 'none';
+      } else {
+        const parsedCount = parseCustomPages(document.getElementById('pageRangeInput').value, totalDocPages);
+        if (!parsedCount) {
+          errEl.textContent = `Invalid range! Enter pages between 1 and ${totalDocPages} (e.g. 1-3, 5)`;
+          errEl.style.display = 'block';
+          payBtn.disabled = true;
+          document.getElementById('billTotal').textContent = '₹0';
+          return;
+        }
+        errEl.style.display = 'none';
+        selectedPageCount = parsedCount;
+      }
+
+      const copies = Math.max(1, parseInt(document.getElementById('copiesInput').value) || 1);
+      const singleRate = colorMode === 'BW' ? 2 : 10;
+      const doubleRate = colorMode === 'BW' ? 3 : 18;
+
+      let costPerCopy = 0;
+      let detailText = '';
+
+      if (sideMode === 'SINGLE') {
+        costPerCopy = selectedPageCount * singleRate;
+        detailText = `${selectedPageCount} page(s) × ₹${singleRate} (Single Side)`;
+      } else {
+        const fullSheets = Math.floor(selectedPageCount / 2);
+        const oddExtraPage = selectedPageCount % 2;
+        costPerCopy = (fullSheets * doubleRate) + (oddExtraPage * singleRate);
+        detailText = `${selectedPageCount} pg → ${fullSheets} both-side sheet(s)${oddExtraPage ? ' + 1 single' : ''}`;
+      }
+
+      finalPayable = costPerCopy * copies;
+      document.getElementById('billTotal').textContent = '₹' + finalPayable;
+      document.getElementById('billBreakdown').innerHTML =
+        `<strong>${colorMode} • ${sideMode === 'SINGLE' ? 'Single Side' : 'Both Side'}</strong><br>${detailText} × ${copies} copy`;
+      payBtn.disabled = false;
+    }
+
+    function goToUpi() {
+      document.getElementById('upiAmountText').textContent = '₹' + finalPayable;
+      document.getElementById('stepUpload').style.display = 'none';
+      document.getElementById('stepUpi').style.display = 'block';
+    }
+
+    function backToSettings() {
+      document.getElementById('stepUpi').style.display = 'none';
+      document.getElementById('stepUpload').style.display = 'block';
+    }
+
+    function finalizePayment() {
+      const copies = Math.max(1, parseInt(document.getElementById('copiesInput').value) || 1);
+      const rangeInfo = pageMode === 'ALL' ? `All (${totalDocPages})` : document.getElementById('pageRangeInput').value;
+      activePrintCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      const orders = JSON.parse(localStorage.getItem('quickoprints_orders') || '{}');
+      orders[activePrintCode] = {
+        fileName: fileName,
+        pages: selectedPageCount,
+        pageRange: rangeInfo,
+        copies: copies,
+        color: colorMode,
+        side: sideMode === 'SINGLE' ? 'Single Side' : 'Both Side',
+        amount: finalPayable,
+        status: 'PAID'
+      };
+      localStorage.setItem('quickoprints_orders', JSON.stringify(orders));
+
+      // Reset Copy button state
+      const copyBtn = document.getElementById('copyCodeBtn');
+      copyBtn.textContent = '📋 Copy';
+      copyBtn.classList.remove('copied');
+
+      document.getElementById('stepUpi').style.display = 'none';
+      document.getElementById('stepCode').style.display = 'block';
+      document.getElementById('finalCodeDisplay').textContent = activePrintCode;
+      document.getElementById('finalReceipt').innerHTML =
+        `<strong>File:</strong> ${fileName}<br><strong>Pages:</strong> ${rangeInfo} (${selectedPageCount} pgs) × ${copies} Copy<br><strong>Mode:</strong> ${colorMode} (${sideMode === 'SINGLE' ? 'Single Side' : 'Both Side'}) • <strong>Paid: ₹${finalPayable}</strong>`;
+    }
+
+    function copyPrintCode() {
+      if (!activePrintCode) return;
+      const copyBtn = document.getElementById('copyCodeBtn');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activePrintCode).then(() => {
+          showCopiedFeedback(copyBtn);
+        }).catch(() => fallbackCopy(activePrintCode, copyBtn));
+      } else {
+        fallbackCopy(activePrintCode, copyBtn);
+      }
+    }
+
+    function fallbackCopy(text, btn) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showCopiedFeedback(btn);
+    }
+
+    function showCopiedFeedback(btn) {
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+
+    function resetForNewPrint() {
+      fileName = '';
+      totalDocPages = 0;
+      activePrintCode = '';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileLabel').textContent = 'No file selected';
+      document.getElementById('detectedPagesBadge').style.display = 'none';
+      document.getElementById('billTotal').textContent = '₹0';
+      document.getElementById('billBreakdown').textContent = 'Select a file to calculate bill';
+      document.getElementById('proceedPayBtn').disabled = true;
+      document.getElementById('stepCode').style.display = 'none';
+      document.getElementById('stepUpload').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
